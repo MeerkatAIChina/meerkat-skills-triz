@@ -1,0 +1,130 @@
+version: 1
+id: triz-verification
+command: triz-verify
+description: TRIZ 创新想法验证流程：功能分析 → 矛盾建模 → 原理求解 → 进化校验 → 新颖性查证 → 评估报告
+start: clarify
+maxStepVisits: 3
+summaryMaxChars: 50000
+steps:
+  clarify:
+    title: 想法澄清与信息补全
+    prompt:
+      file: steps/triz-verification/clarify.md
+    permissions:
+      tools: [read, ls]
+    requires:
+      tools: [read]
+    transitions:
+      clarified: functional-analysis
+      blocked: $pause
+
+  functional-analysis:
+    title: 功能分析（组件/功能/相互作用）
+    prompt:
+      file: steps/triz-verification/functional-analysis.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write]
+    requires:
+      tools: [read, write]
+    transitions:
+      analyzed: contradiction
+      blocked: $pause
+
+  contradiction:
+    title: 矛盾建模（技术矛盾/物理矛盾）
+    prompt:
+      file: steps/triz-verification/contradiction.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write]
+    requires:
+      tools: [read, write]
+    gate:
+      provider: plannotator
+      submitOutcome: submit
+      approvedOutcome: approved
+      rejectedOutcome: changes-requested
+      timeoutMs: 30000
+    transitions:
+      approved: principles
+      changes-requested: contradiction
+      blocked: $pause
+
+  principles:
+    title: 原理求解与方案概念生成
+    prompt:
+      file: steps/triz-verification/principles.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write]
+    requires:
+      tools: [read, write]
+    transitions:
+      solved: evolution
+      blocked: $pause
+
+  evolution:
+    title: 技术系统进化趋势校验
+    prompt:
+      file: steps/triz-verification/evolution.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write]
+    requires:
+      tools: [read, write]
+    transitions:
+      checked: novelty-search
+      blocked: $pause
+
+  novelty-search:
+    title: 新颖性与现有方案查证（专利/文献/网页）
+    prompt:
+      file: steps/triz-verification/novelty-search.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write, web_search, fetch_content, source_check]
+      mcp: [patsnap-search, semantic-scholar, openalex, arxiv]
+    requires:
+      tools: [read, write, web_search]
+    transitions:
+      verified: report
+      blocked: $pause
+
+  report:
+    title: 生成结构化评估报告
+    prompt:
+      file: steps/triz-verification/report.md
+    subagent:
+      agent: triz-validator
+      context: fresh
+      timeoutMs: 1800000
+    permissions:
+      tools: [read, ls, write]
+    requires:
+      tools: [read, write]
+    gate:
+      provider: plannotator
+      submitOutcome: submit
+      approvedOutcome: approved
+      rejectedOutcome: changes-requested
+      timeoutMs: 30000
+    transitions:
+      approved: $done
+      changes-requested: report
+      blocked: $pause

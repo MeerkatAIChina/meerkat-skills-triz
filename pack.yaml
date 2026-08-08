@@ -1,0 +1,15 @@
+id: triz-pack
+name: TRIZ 创新验证领域包
+version: 1.0.0
+description: 基于 TRIZ 方法论的创新想法验证——功能分析、矛盾建模、原理求解、进化校验、新颖性查证，产出评估报告
+triggers:
+  - 创新想法验证
+  - TRIZ
+  - 发明原理
+  - 矛盾分析
+  - 可行性评估
+entry:
+  workflow: workflows/triz-verification.workflow.yaml
+  template: templates/report-template.md
+skills_dir: skills
+author: MeerkatAIChina
